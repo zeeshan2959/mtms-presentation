@@ -96,7 +96,7 @@ export function CreoLogo({ className = "w-full h-full" }) {
 
 export function SolidWorksLogo({ className = "w-full h-full" }) {
   return (
-    <svg className={className} viewBox="0 0 130 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg className={className} viewBox="0 0 140 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       {/* 3D Red Isometric Cube Block */}
       <g transform="translate(8, 8)">
         {/* Top facet */}
@@ -189,7 +189,7 @@ export function EnoviaLogo({ className = "w-full h-full" }) {
 
 export function CodepLogo({ className = "w-full h-full" }) {
   return (
-    <svg className={className} viewBox="0 0 120 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg className={className} viewBox="0 0 132 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <g transform="translate(8, 8)">
         {/* Technical Data Exchange Icon */}
         <rect x="2" y="2" width="28" height="28" rx="6" fill="#1E293B" stroke="#38BDF8" strokeWidth="2" />

@@ -5,13 +5,14 @@ import {
   prefersReducedMotion,
   refreshSoon,
 } from "../../lib/gsap";
+import { useOptionalPresentationMode } from "../../context/PresentationModeContext";
 
 /**
  * Reveal
  * ------
  * Wraps any content and smoothly animates it into view on scroll using GSAP
- * ScrollTrigger. Elements that are already on screen on load simply play
- * their entrance immediately.
+ * ScrollTrigger. In Simple Mode or when reduced motion is preferred, content
+ * appears immediately with no entrance delay or blur.
  */
 export default function Reveal({
   children,
@@ -30,13 +31,15 @@ export default function Reveal({
   style,
 }) {
   const ref = useRef(null);
+  const modeCtx = useOptionalPresentationMode();
+  const isSimpleMode = Boolean(modeCtx?.isSimpleMode);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion()) {
-      gsap.set(el, { autoAlpha: 1, clearProps: "transform,filter" });
+    if (isSimpleMode || prefersReducedMotion()) {
+      gsap.set(el, { autoAlpha: 1, x: 0, y: 0, scale: 1, clearProps: "transform,filter" });
       return;
     }
 
@@ -73,7 +76,7 @@ export default function Reveal({
 
     refreshSoon();
     return () => ctx.revert();
-  }, [y, x, scale, blur, from, duration, delay, ease, start, once]);
+  }, [isSimpleMode, y, x, scale, blur, from, duration, delay, ease, start, once]);
 
   return (
     <Tag ref={ref} className={className} style={style}>

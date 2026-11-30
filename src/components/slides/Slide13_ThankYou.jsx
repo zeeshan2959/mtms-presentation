@@ -1,11 +1,12 @@
 import Reveal from "../ui/Reveal";
 
-export default function Slide13_ThankYou({ onGoTo, onNext, onPrev }) {
+export default function Slide13_ThankYou({ onGoTo, onNext, isSimpleMode = false }) {
   return (
     <div
+      key={isSimpleMode ? "thank-you-simple" : "thank-you-pres"}
       onClick={onNext}
       aria-label="Thank you slide"
-      className="relative w-full min-h-[calc(100vh-120px)] h-full flex flex-col justify-between px-6 sm:px-12 md:px-16 lg:px-24 py-8 sm:py-10 select-none cursor-pointer"
+      className="relative w-full min-h-[calc(100vh-148px)] sm:min-h-[calc(100vh-120px)] h-full flex flex-col justify-between px-4 sm:px-12 md:px-16 lg:px-24 py-4 sm:py-10 select-none cursor-pointer"
     >
       {/* ── Fixed Full-Viewport Background Layer ── */}
       <div className="fixed inset-0 w-full h-full pointer-events-none z-0">
@@ -20,30 +21,30 @@ export default function Slide13_ThankYou({ onGoTo, onNext, onPrev }) {
         />
 
         {/* Subtle radial depth gradient for contrast */}
-        <div className="absolute inset-0 bg-radial-[ellipse_80%_60%_at_50%_50%] from-transparent via-[#060c18]/20 to-[#060c18]/70" />
+        <div className="absolute inset-0 bg-radial-[ellipse_80%_60%_at_50%_50%] from-transparent via-[#060c18]/20 to-[#060c18]/75" />
       </div>
 
       {/* Top spacer */}
       <div className="relative z-10 w-full" />
 
       {/* ── Center Section: "Thank you" in bold white modern font ── */}
-      <div className="relative z-10 w-full flex items-center justify-center text-center my-auto py-12">
+      <div className="relative z-10 w-full flex items-center justify-center text-center my-auto py-6 sm:py-12">
         <Reveal delay={0.1} scale={0.96} y={-10}>
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[92px] font-bold font-daminga text-white tracking-tight leading-none drop-shadow-[0_4px_32px_rgba(0,0,0,0.95)]">
+          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[84px] xl:text-[92px] font-bold font-daminga text-white tracking-tight leading-none drop-shadow-[0_4px_32px_rgba(0,0,0,0.95)]">
             Thank you
           </h1>
         </Reveal>
       </div>
 
       {/* ── Bottom Bar: MTMS Logo on Left, Contact Details on Right ── */}
-      <div className="relative z-10 w-full flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6 pt-4">
+      <div className="relative z-10 w-full flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 sm:gap-6 pt-2 sm:pt-4">
         {/* Bottom Left: MTMS Engineering Logo */}
         <Reveal delay={0.2} y={10}>
           <div className="flex items-center gap-3">
             <img
               src="/Logo.svg"
               alt="MTMS Engineering"
-              className="h-7 sm:h-8 md:h-9 w-auto object-contain brightness-110 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+              className="h-6 sm:h-8 md:h-9 w-auto object-contain brightness-110 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
             />
           </div>
         </Reveal>
@@ -64,7 +65,7 @@ export default function Slide13_ThankYou({ onGoTo, onNext, onPrev }) {
               Email:{" "}
               <a
                 href="mailto:mutahirqadeer@mtmsengineering.com"
-                className="text-cyan-300 hover:text-cyan-200 hover:underline transition-colors cursor-pointer"
+                className="text-cyan-300 hover:text-cyan-200 hover:underline transition-colors cursor-pointer break-all sm:break-normal"
               >
                 mutahirqadeer@mtmsengineering.com
               </a>
@@ -85,7 +86,7 @@ export default function Slide13_ThankYou({ onGoTo, onNext, onPrev }) {
       </div>
 
       {/* Optional: Floating restart presentation button for seamless review */}
-      <div className="relative z-10 w-full flex justify-center mt-3 pt-2">
+      <div className="relative z-10 w-full flex justify-center mt-2 sm:mt-3 pt-1 sm:pt-2">
         <button
           onClick={(e) => {
             e.stopPropagation();

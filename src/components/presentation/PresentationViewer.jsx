@@ -1,36 +1,47 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import PresentationControls from "./PresentationControls";
+import { usePresentationMode } from "../../context/PresentationModeContext";
 
 export default function PresentationViewer({ slides }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const touchStartXRef = useRef(null);
-  const subStepHandlerRef = useRef(null);
+  const {
+    currentIndex,
+    setCurrentIndex,
+    viewMode,
+    isSimpleMode,
+  } = usePresentationMode();
 
   const totalSlides = slides.length;
+  const touchStartXRef = useRef(null);
+  const subStepHandlerRef = useRef(null);
 
   const registerSubStep = useCallback((handler) => {
     subStepHandlerRef.current = handler;
     return () => {
-      subStepHandlerRef.current = null;
+      if (subStepHandlerRef.current === handler) {
+        subStepHandlerRef.current = null;
+      }
     };
   }, []);
 
-  const goToSlide = useCallback((index) => {
-    subStepHandlerRef.current = null;
-    setCurrentIndex(Math.max(0, Math.min(index, totalSlides - 1)));
-  }, [totalSlides]);
+  const goToSlide = useCallback(
+    (index) => {
+      subStepHandlerRef.current = null;
+      setCurrentIndex(Math.max(0, Math.min(index, totalSlides - 1)));
+    },
+    [setCurrentIndex, totalSlides]
+  );
 
   const nextSlide = useCallback(() => {
     subStepHandlerRef.current = null;
     setCurrentIndex((prev) => Math.min(prev + 1, totalSlides - 1));
-  }, [totalSlides]);
+  }, [setCurrentIndex, totalSlides]);
 
   const prevSlide = useCallback(() => {
     subStepHandlerRef.current = null;
     setCurrentIndex((prev) => Math.max(prev - 1, 0));
-  }, []);
+  }, [setCurrentIndex]);
 
-  // Handlers that check sub-step first before changing slide
+  // Advance any active slide sub-steps before moving to the next/previous slide
   const handleNext = useCallback(() => {
     if (subStepHandlerRef.current?.canNext()) {
       subStepHandlerRef.current.next();
@@ -50,12 +61,11 @@ export default function PresentationViewer({ slides }) {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't intercept if user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
 
-      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+      if (e.key === " " || e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
         handleNext();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
@@ -95,7 +105,7 @@ export default function PresentationViewer({ slides }) {
     touchStartXRef.current = null;
   };
 
-  // Automatically zero out parent layout padding on Cover Slide (Slide 0) for true full-bleed edge-to-edge display
+  // Automatically zero out parent layout padding on Cover Slide (Slide 0) for full-bleed display
   useEffect(() => {
     const main = document.getElementById("app-scroll");
     if (!main) return;
@@ -121,7 +131,7 @@ export default function PresentationViewer({ slides }) {
       } select-none`}
     >
       {/* Current Slide Container */}
-      <div key={currentSlide.id} className="w-full flex-1">
+      <div key={currentSlide.id} className="w-full flex-1 flex flex-col">
         <SlideComponent
           onNext={handleNext}
           onPrev={handlePrev}
@@ -129,10 +139,12 @@ export default function PresentationViewer({ slides }) {
           slideIndex={currentIndex}
           totalSlides={totalSlides}
           registerSubStep={registerSubStep}
+          viewMode={viewMode}
+          isSimpleMode={isSimpleMode}
         />
       </div>
 
-      {/* Floating Presentation Navigation Dock (hidden on Cover Slide) */}
+      {/* Floating Presentation Navigation Dock (hidden on Cover Slide so Start CTA stays unobstructed) */}
       {currentIndex > 0 && (
         <PresentationControls
           currentIndex={currentIndex}

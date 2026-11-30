@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import AnimatedBackground from "../ui/AnimatedBackground";
+import TopVariantTabs from "./TopVariantTabs";
 import { playInteractionSound } from "../../lib/interactionSound";
 
 export default function MainLayout({ children }) {
@@ -42,9 +43,10 @@ export default function MainLayout({ children }) {
       />
 
       <div className="relative z-30 flex h-full min-h-0 flex-col">
+        <TopVariantTabs />
         <main
           id="app-scroll"
-          className="relative z-30 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-none p-[10px_12px_24px] sm:p-[24px_36px_40px]"
+          className="relative z-30 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-none p-[8px_12px_20px] sm:p-[14px_32px_24px]"
         >
           {children}
         </main>

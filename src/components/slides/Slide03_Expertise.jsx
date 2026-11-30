@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Reveal from "../ui/Reveal";
 
 function GlobeIcon({ className = "w-4 h-4" }) {
@@ -19,9 +19,7 @@ function GlobeIcon({ className = "w-4 h-4" }) {
   );
 }
 
-// 13 Capabilities aligned edge-to-edge: Col 1 left aligns with title, Col 5 right aligns with Contact button
-// 5 Columns: X = 8.75%, 29.375%, 50.0%, 70.625%, 91.25% (with width: 17.5%, left edge is 0%, right edge is 100%)
-// 3 Rows: Y = 16.67%, 50.0%, 83.33% (reduced top gap directly under header)
+// 13 Capabilities aligned edge-to-edge along the 5-column serpentine circuit
 const CAPABILITIES = [
   // --- Row 1 (Left to Right: Cards 1 - 5) ---
   {
@@ -173,14 +171,75 @@ const CAPABILITIES = [
   },
 ];
 
-export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, totalSlides }) {
-  // Start with Card 1 revealed (matches initial Figma state)
-  const [visibleCount, setVisibleCount] = useState(1);
+const TOTAL_CAPABILITIES = CAPABILITIES.length;
 
-  // Exact Serpentine path coordinates connecting the 5 columns and 3 rows
-  // ViewBox: 0 0 1000 460
-  // Col centers: 87.5, 293.75, 500, 706.25, 912.5
-  // Row centers: 76.7, 230, 383.3
+const EXPERTISE_CARD_STYLE = {
+  background:
+    "radial-gradient(ellipse at 100% 0%, rgba(85,182,200,0.28), transparent 46%), radial-gradient(ellipse at 0% 100%, rgba(39,112,148,0.22), transparent 48%), linear-gradient(140deg, rgba(255,255,255,0.18), rgba(9,22,38,0.78) 52%, rgba(20,68,87,0.64))",
+  backdropFilter: "blur(14px) saturate(155%)",
+  WebkitBackdropFilter: "blur(14px) saturate(155%)",
+};
+
+function CapabilityCard({ card, isCurrent, showStepBadge = false }) {
+  return (
+    <div
+      style={EXPERTISE_CARD_STYLE}
+      className={`group relative p-3.5 sm:p-3.5 lg:p-3.5 rounded-[16px] overflow-hidden transition-all duration-300 h-full ${
+        isCurrent
+          ? "border border-cyan-300/85 shadow-[0_0_24px_rgba(34,211,238,0.38),0_20px_50px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-cyan-400/60 scale-[1.01] lg:scale-[1.02]"
+          : "border border-white/30 hover:border-cyan-300/70 shadow-[0_20px_50px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(112,210,227,0.12)] hover:scale-[1.01] lg:hover:scale-[1.02]"
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/65 group-hover:via-cyan-200/90 to-transparent transition-colors"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-10 z-0 h-24 w-24 rounded-full bg-[#55b6c8]/20 blur-2xl transition-transform duration-700 group-hover:scale-125"
+      />
+
+      {showStepBadge && (
+        <div className="relative z-10 flex items-center justify-between mb-1.5">
+          <span className="text-[10px] font-mono font-bold text-cyan-300 px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/25 tabular-nums">
+            {String(card.step).padStart(2, "0")}
+          </span>
+        </div>
+      )}
+
+      <h3 className="relative z-10 text-sm sm:text-[13px] lg:text-[13px] font-bold font-daminga text-white tracking-tight leading-snug drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+        {card.title}
+      </h3>
+
+      <p className="relative z-10 mt-1.5 text-xs sm:text-[11.5px] lg:text-[10.5px] text-white/85 leading-snug font-[Poppins,sans-serif]">
+        {card.description}
+      </p>
+    </div>
+  );
+}
+
+export default function Slide03_Expertise(props) {
+  return (
+    <Slide03ExpertiseContent
+      key={`${props.slideIndex ?? "our-expertise"}-${props.isSimpleMode ? "simple" : "pres"}`}
+      {...props}
+    />
+  );
+}
+
+function Slide03ExpertiseContent({
+  registerSubStep,
+  onNext,
+  onGoTo,
+  totalSlides,
+  isSimpleMode = false,
+}) {
+  // Presentation Mode: auto-reveals 0 -> 13. Simple Mode: starts at 1 and reveals 1-by-1 on clicks.
+  const [visibleCount, setVisibleCount] = useState(() => (isSimpleMode ? 1 : 0));
+  const [isAutoSequencing, setIsAutoSequencing] = useState(true);
+  const allRevealed = visibleCount >= TOTAL_CAPABILITIES;
+
   const serpentinePath = `
     M 87.5 76.7
     L 880.5 76.7
@@ -194,33 +253,82 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
     L 500.0 383.3
   `.replace(/\s+/g, " ").trim();
 
+  // Automatic 1-by-1 reveal of all 13 capabilities along the serpentine flow in Presentation Mode
+  useEffect(() => {
+    if (isSimpleMode || !isAutoSequencing || visibleCount >= TOTAL_CAPABILITIES) return;
+
+    const delayMs = visibleCount === 0 ? 220 : 260;
+    const timer = setTimeout(() => {
+      setVisibleCount((c) => Math.min(TOTAL_CAPABILITIES, c + 1));
+    }, delayMs);
+
+    return () => clearTimeout(timer);
+  }, [isSimpleMode, isAutoSequencing, visibleCount]);
+
   // Register sub-steps with PresentationViewer
   useEffect(() => {
     if (!registerSubStep) return;
-    return registerSubStep({
-      canNext: () => visibleCount < CAPABILITIES.length,
-      next: () => setVisibleCount((c) => Math.min(CAPABILITIES.length, c + 1)),
-      canPrev: () => visibleCount > 1,
-      prev: () => setVisibleCount((c) => Math.max(1, c - 1)),
-    });
-  }, [registerSubStep, visibleCount]);
+    if (isSimpleMode) {
+      return registerSubStep({
+        canNext: () => visibleCount < TOTAL_CAPABILITIES,
+        next: () => setVisibleCount((c) => Math.min(TOTAL_CAPABILITIES, c + 1)),
+        canPrev: () => visibleCount > 1,
+        prev: () => setVisibleCount((c) => Math.max(1, c - 1)),
+      });
+    }
 
-  const advanceStep = () => {
-    if (visibleCount < CAPABILITIES.length) {
-      setVisibleCount((c) => c + 1);
+    if (visibleCount >= TOTAL_CAPABILITIES) {
+      return registerSubStep({
+        canNext: () => false,
+        next: () => onNext?.(),
+        canPrev: () => false,
+        prev: () => {},
+      });
+    }
+    return registerSubStep({
+      canNext: () => true,
+      next: () => {
+        setIsAutoSequencing(false);
+        setVisibleCount(TOTAL_CAPABILITIES);
+      },
+      canPrev: () => false,
+      prev: () => {},
+    });
+  }, [registerSubStep, visibleCount, isSimpleMode, onNext]);
+
+  const showAllCapabilities = useCallback((e) => {
+    e?.stopPropagation?.();
+    setIsAutoSequencing(false);
+    setVisibleCount(TOTAL_CAPABILITIES);
+  }, []);
+
+  const replayCapabilities = useCallback(
+    (e) => {
+      e?.stopPropagation?.();
+      setVisibleCount(isSimpleMode ? 1 : 0);
+      setIsAutoSequencing(true);
+    },
+    [isSimpleMode]
+  );
+
+  const handleStageClick = useCallback(() => {
+    if (visibleCount < TOTAL_CAPABILITIES) {
+      if (isSimpleMode) {
+        setVisibleCount((c) => Math.min(TOTAL_CAPABILITIES, c + 1));
+      } else {
+        setIsAutoSequencing(false);
+        setVisibleCount(TOTAL_CAPABILITIES);
+      }
     } else {
       onNext?.();
     }
-  };
-
-  const handleCardClick = (step) => {
-    if (step > visibleCount) {
-      setVisibleCount(step);
-    }
-  };
+  }, [isSimpleMode, visibleCount, onNext]);
 
   return (
-    <div className="relative min-h-[calc(100vh-120px)] w-full flex flex-col justify-start px-6 sm:px-10 md:px-14 lg:px-20 pt-4 sm:pt-6 pb-20 select-none overflow-hidden">
+    <div
+      onClick={handleStageClick}
+      className="relative min-h-[calc(100vh-120px)] w-full flex flex-col justify-start px-3.5 sm:px-8 md:px-12 lg:px-20 pt-3 sm:pt-5 lg:pt-6 pb-8 lg:pb-20 select-none overflow-x-hidden lg:overflow-hidden cursor-pointer"
+    >
       {/* Electric laser animation */}
       <style>{`
         @keyframes mtmsCircuitPulse {
@@ -229,8 +337,8 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
         }
       `}</style>
 
-      {/* Top Header: Title on Left, Controls on Right (Matches Figma 1:1) */}
-      <div className="w-full flex items-center justify-between z-30 mb-2 sm:mb-3">
+      {/* Top Header: Title on Left, Sequence Actions & Contact Controls on Right */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-3 z-30 mb-3">
         <Reveal delay={0.05} y={-10}>
           <div className="flex flex-col">
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/20 text-cyan-300 text-[11px] font-mono tracking-widest uppercase mb-1.5 backdrop-blur-md w-fit">
@@ -238,30 +346,79 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
               <span>/</span>
               <span>Core Capabilities</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-daminga text-white tracking-tight">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold font-daminga text-white tracking-tight">
               Our Expertise Spans
             </h2>
           </div>
         </Reveal>
 
         <Reveal delay={0.1} y={-10}>
-          <div className="flex items-center gap-3">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex flex-wrap items-center gap-2 sm:gap-3"
+          >
+            {/* Status, Reveal / Replay / Show All & Next Slide CTA */}
+            <span className="text-[11px] font-mono text-cyan-300 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 tabular-nums">
+              {visibleCount} / {TOTAL_CAPABILITIES}
+            </span>
+
+            {!allRevealed ? (
+              <>
+                {isSimpleMode && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleCount((c) => Math.min(TOTAL_CAPABILITIES, c + 1))
+                    }
+                    className="px-2.5 sm:px-3 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-mono font-semibold transition-all cursor-pointer"
+                  >
+                    Reveal Next +
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={showAllCapabilities}
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 hover:text-white text-xs font-mono transition-all cursor-pointer"
+                >
+                  Show All ↷
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={replayCapabilities}
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 hover:text-white text-xs font-mono transition-all flex items-center gap-1 cursor-pointer"
+                >
+                  <span>↺</span> Replay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNext?.()}
+                  className="px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-mono font-semibold shadow-lg shadow-cyan-500/25 transition-all cursor-pointer hover:brightness-110"
+                >
+                  Next Slide →
+                </button>
+              </>
+            )}
+
             <a
               href="https://mtmsengineering.com"
               target="_blank"
               rel="noreferrer"
               title="MTMS Website"
               aria-label="MTMS Website"
-              className="w-10 h-10 rounded-full border border-white/20 hover:border-cyan-400/80 bg-white/[0.04] hover:bg-white/[0.1] text-white/90 hover:text-cyan-300 flex items-center justify-center backdrop-blur-md transition-all duration-200 shadow-lg shadow-black/30 hover:scale-105 active:scale-95 cursor-pointer"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-white/20 hover:border-cyan-400/80 bg-white/[0.04] hover:bg-white/[0.1] text-white/90 hover:text-cyan-300 flex items-center justify-center backdrop-blur-md transition-all duration-200 shadow-lg shadow-black/30 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <GlobeIcon className="w-4 h-4" />
+              <GlobeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </a>
 
             <button
-              onClick={() => onGoTo?.(totalSlides ? totalSlides - 1 : 15)}
+              type="button"
+              onClick={() => onGoTo?.(totalSlides ? totalSlides - 1 : 12)}
               title="Contact MTMS"
               aria-label="Contact MTMS"
-              className="px-6 py-2 rounded-full border border-white/20 hover:border-cyan-400/80 bg-white/[0.04] hover:bg-white/[0.1] text-white text-xs sm:text-sm font-medium tracking-wide backdrop-blur-md transition-all duration-200 shadow-lg shadow-black/30 hover:scale-105 active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full border border-white/20 hover:border-cyan-400/80 bg-white/[0.04] hover:bg-white/[0.1] text-white text-xs sm:text-sm font-medium tracking-wide backdrop-blur-md transition-all duration-200 shadow-lg shadow-black/30 hover:scale-105 active:scale-95 cursor-pointer"
             >
               Contact
             </button>
@@ -269,8 +426,52 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
         </Reveal>
       </div>
 
-      {/* Main Serpentine Grid Area: Aligned full-width from left title to right contact button */}
-      <div className="relative w-full mt-2 sm:mt-4 mb-auto">
+      {/* Mobile & Tablet Grid Layout (< lg) */}
+      <div className="lg:hidden relative w-full mt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {CAPABILITIES.filter((card) => card.step <= visibleCount).map((card) => {
+            const isCurrent = card.step === visibleCount && !allRevealed;
+            return (
+              <CapabilityCard
+                key={`mob-${card.id}`}
+                card={card}
+                isCurrent={isCurrent}
+                showStepBadge
+              />
+            );
+          })}
+
+          {allRevealed && (
+            <a
+              href="https://mtmsengineering.com"
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="Scan to connect with MTMS Engineering"
+              style={EXPERTISE_CARD_STYLE}
+              className="group relative p-3.5 rounded-[16px] border border-white/30 hover:border-cyan-300/75 transition-all duration-300 shadow-[0_20px_50px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28)] cursor-pointer flex items-center gap-3.5 overflow-hidden"
+            >
+              <img
+                src="/qr-code.png"
+                alt="Scan QR code"
+                className="relative z-10 w-12 h-12 object-contain rounded-lg brightness-110 contrast-125 shrink-0"
+                style={{ imageRendering: "pixelated" }}
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-mono text-cyan-300 uppercase tracking-wider">
+                  Connect Online
+                </span>
+                <span className="text-xs sm:text-sm font-mono text-white font-semibold truncate">
+                  mtmsengineering.com
+                </span>
+              </div>
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Main Serpentine Grid Area (lg+) */}
+      <div className="hidden lg:block relative w-full mt-4 mb-auto">
         <div className="relative w-full aspect-[1000/440] mx-auto">
           {/* Continuous Glowing Cyan Serpentine Circuit Line */}
           <svg
@@ -326,9 +527,8 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
           {/* All 13 Cards Positioned Edge-to-Edge Across the 5 Columns */}
           {CAPABILITIES.map((card) => {
             const isVisible = card.step <= visibleCount;
-            const isCurrent = card.step === visibleCount;
+            const isCurrent = card.step === visibleCount && !allRevealed;
 
-            // Slide-in transform based on direction along the serpentine flow
             let hiddenTransform = "opacity-0 scale-90 pointer-events-none ";
             if (card.slideDirection === "left") {
               hiddenTransform += "-translate-x-10";
@@ -341,48 +541,23 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
             return (
               <div
                 key={card.id}
-                onClick={() => handleCardClick(card.step)}
                 style={{
                   left: `${card.x}%`,
                   top: `${card.y}%`,
                   transform: "translate(-50%, -50%)",
                 }}
-                className={`absolute z-20 cursor-pointer w-[17.5%] min-w-[130px] transition-all duration-500 ease-out ${
+                className={`absolute z-20 w-[17.5%] min-w-[130px] transition-all duration-500 ease-out ${
                   isVisible
                     ? "opacity-100 scale-100 translate-x-0 translate-y-0"
                     : hiddenTransform
                 }`}
               >
-                {/* Clean Frosted Glass Card (Matches Figma 1:1) */}
-                <div
-                  className={`relative p-2.5 sm:p-3 md:p-3.5 rounded-xl backdrop-blur-xl transition-all duration-300 ${
-                    isCurrent
-                      ? "bg-[#0b1422]/95 border border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.45)] ring-1 ring-cyan-400/60 scale-[1.02]"
-                      : "bg-[#0a111e]/85 border border-cyan-500/25 hover:border-cyan-400/60 shadow-lg shadow-black/50 hover:bg-[#0c1626]/95 hover:scale-[1.01]"
-                  }`}
-                >
-                  {/* Step Pill */}
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[9px] font-mono font-bold text-cyan-400/80 px-1.5 py-0.2 rounded bg-cyan-500/10">
-                      STEP {String(card.step).padStart(2, "0")}
-                    </span>
-                  </div>
-
-                  {/* Card Title */}
-                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold font-daminga text-white tracking-tight leading-snug">
-                    {card.title}
-                  </h3>
-
-                  {/* Card Description */}
-                  <p className="mt-1 sm:mt-1.5 text-[9.5px] sm:text-[10px] md:text-[10.5px] text-gray-300/90 leading-snug font-[Poppins,sans-serif]">
-                    {card.description}
-                  </p>
-                </div>
+                <CapabilityCard card={card} isCurrent={isCurrent} />
               </div>
             );
           })}
 
-          {/* QR Code in Column 5, Row 3 - Perfectly Aligns to Contact Button */}
+          {/* QR Code in Column 5, Row 3 */}
           <div
             style={{
               left: "91.25%",
@@ -395,16 +570,22 @@ export default function Slide03_Expertise({ registerSubStep, onNext, onGoTo, tot
               href="https://mtmsengineering.com"
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               title="Scan to connect with MTMS Engineering"
-              className="p-2 sm:p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/20 hover:border-cyan-400/70 backdrop-blur-md transition-all duration-300 shadow-xl shadow-black/50 hover:scale-105 active:scale-95 cursor-pointer flex flex-col items-center gap-1.5"
+              style={EXPERTISE_CARD_STYLE}
+              className="group relative p-2.5 sm:p-3 rounded-[16px] border border-white/30 hover:border-cyan-300/75 transition-all duration-300 shadow-[0_20px_50px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28)] hover:scale-105 active:scale-95 cursor-pointer flex flex-col items-center gap-1.5 overflow-hidden"
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/65 to-transparent"
+              />
               <img
                 src="/qr-code.png"
                 alt="Scan QR code"
-                className="w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-lg brightness-110 contrast-125"
+                className="relative z-10 w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-lg brightness-110 contrast-125"
                 style={{ imageRendering: "pixelated" }}
               />
-              <span className="text-[10px] font-mono text-cyan-300 font-medium tracking-wide">
+              <span className="relative z-10 text-[10px] font-mono text-cyan-200 font-medium tracking-wide">
                 mtmsengineering.com
               </span>
             </a>

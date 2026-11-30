@@ -1,299 +1,389 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Reveal from "../ui/Reveal";
 
-// 4 Paragraphs of "Our Pool" matching Figma 1:1
-// Revealed one-by-one on clicks 2, 3, 4, 5
-const POOL_PARAGRAPHS = [
+const POOL_PILLARS = [
   {
-    step: 2, // Click 2 (Step 2)
+    step: 1,
     id: "pool-p1",
+    badge: "01",
+    eyebrow: "DIVERSIFIED TALENT",
     text: "MTMS Engineering is powered by a team of a vast and diversified pool of Design Engineers having excellence with industry experience",
   },
   {
-    step: 3, // Click 3 (Step 3)
+    step: 2,
     id: "pool-p2",
+    badge: "02",
+    eyebrow: "OEM & TIER-1 IMPACT",
     text: "Our engineers work directly with leading OEMs and Tier-1 suppliers, where they contribute to high-impact projects and deliver results that meet global standards",
   },
   {
-    step: 4, // Click 4 (Step 4)
+    step: 3,
     id: "pool-p3",
+    badge: "03",
+    eyebrow: "FUTURE-READY SKILLS",
     text: "With a strong mix of technical knowledge, adaptability, and problem-solving skills, our team represents one of the most capable and future-ready talent pools in the industry",
   },
   {
-    step: 5, // Click 5 (Step 5)
+    step: 4,
     id: "pool-p4",
+    badge: "04",
+    eyebrow: "FLEXIBLE SCALABILITY",
     text: "This allows us to provide clients with flexibility, scalability, and immediate access to engineering expertise whenever needed.",
   },
 ];
 
-// Step 0: Landing State (Transparent Curved Stepped Glass Card + "Our Pool", NO outline, truly transparent, no photo, no paragraphs)
-// Step 1: Click 1 -> Team photograph animates smoothly into the right side with full height
-// Step 2: Click 2 -> Paragraph 1 appears
-// Step 3: Click 3 -> Paragraph 2 appears
-// Step 4: Click 4 -> Paragraph 3 appears
-// Step 5: Click 5 -> Paragraph 4 appears
-const TOTAL_STEPS = 5;
+const RIGHT_HIGHLIGHTS = [
+  "OEM & Tier-1 Embedded",
+  "Global Standards",
+  "On-Demand Scalability",
+];
 
-export default function Slide11_OurPool({
+const TOTAL_STEPS = POOL_PILLARS.length;
+
+const POOL_CARD_STYLE = {
+  background:
+    "radial-gradient(ellipse at 100% 0%, rgba(85,182,200,0.24), transparent 46%), radial-gradient(ellipse at 0% 100%, rgba(39,112,148,0.2), transparent 48%), linear-gradient(140deg, rgba(255,255,255,0.14), rgba(7,18,32,0.82) 52%, rgba(18,62,80,0.68))",
+  backdropFilter: "blur(14px) saturate(150%)",
+  WebkitBackdropFilter: "blur(14px) saturate(150%)",
+};
+
+export default function Slide11_OurPool(props) {
+  return (
+    <Slide11OurPoolContent
+      key={`${props.slideIndex ?? "our-pool"}-${
+        props.isSimpleMode ? "simple" : "pres"
+      }`}
+      {...props}
+    />
+  );
+}
+
+function Slide11OurPoolContent({
   slideIndex,
   totalSlides,
   onNext,
   registerSubStep,
+  isSimpleMode = false,
 }) {
-  const [visibleStep, setVisibleStep] = useState(0);
+  const slideNum =
+    slideIndex != null ? String(slideIndex + 1).padStart(2, "0") : "11";
+  const totalNum =
+    totalSlides != null ? String(totalSlides).padStart(2, "0") : "13";
+
+  const [visibleStep, setVisibleStep] = useState(() => (isSimpleMode ? 1 : 0));
+  const [isAutoSequencing, setIsAutoSequencing] = useState(true);
   const [animCycle, setAnimCycle] = useState(0);
-  const containerRef = useRef(null);
-  const [cardSize, setCardSize] = useState({ w: 1200, h: 560 });
+  const allRevealed = visibleStep >= TOTAL_STEPS;
 
-  // Reset to initial landing state when navigating to this slide
+  // Automatic 1-by-1 reveal of the 4 Talent Pool cards in Presentation Mode only
   useEffect(() => {
-    setVisibleStep(0);
-    setAnimCycle((k) => k + 1);
-  }, [slideIndex]);
+    if (isSimpleMode || !isAutoSequencing || visibleStep >= TOTAL_STEPS) return;
 
-  // Dynamically track container dimensions to generate exact curved SVG path
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const updateSize = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (rect && rect.width > 0 && rect.height > 0) {
-        setCardSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
-      }
-    };
-    updateSize();
-    const ro = new ResizeObserver(updateSize);
-    ro.observe(containerRef.current);
-    return () => ro.disconnect();
-  }, []);
+    const delayMs = visibleStep === 0 ? 240 : 440;
+    const timer = setTimeout(() => {
+      setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1));
+    }, delayMs);
 
-  // Hook sub-steps with PresentationViewer keyboard (Space, ArrowRight) and dock controls
+    return () => clearTimeout(timer);
+  }, [isSimpleMode, isAutoSequencing, visibleStep]);
+
   useEffect(() => {
     if (!registerSubStep) return;
+    if (isSimpleMode) {
+      return registerSubStep({
+        canNext: () => visibleStep < TOTAL_STEPS,
+        next: () => setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1)),
+        canPrev: () => visibleStep > 1,
+        prev: () => setVisibleStep((s) => Math.max(1, s - 1)),
+      });
+    }
+
+    if (visibleStep >= TOTAL_STEPS) {
+      return registerSubStep({
+        canNext: () => false,
+        next: () => onNext?.(),
+        canPrev: () => false,
+        prev: () => {},
+      });
+    }
 
     return registerSubStep({
-      canNext: () => visibleStep < TOTAL_STEPS,
-      next: () => setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1)),
-      canPrev: () => visibleStep > 0,
-      prev: () => setVisibleStep((s) => Math.max(0, s - 1)),
+      canNext: () => true,
+      next: () => {
+        setIsAutoSequencing(false);
+        setVisibleStep(TOTAL_STEPS);
+      },
+      canPrev: () => false,
+      prev: () => {},
     });
-  }, [registerSubStep, visibleStep]);
+  }, [registerSubStep, visibleStep, isSimpleMode, onNext]);
 
   const advance = useCallback(() => {
     if (visibleStep < TOTAL_STEPS) {
-      setVisibleStep((s) => s + 1);
+      if (isSimpleMode) {
+        setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1));
+      } else {
+        setIsAutoSequencing(false);
+        setVisibleStep(TOTAL_STEPS);
+      }
     } else {
       onNext?.();
     }
-  }, [visibleStep, onNext]);
+  }, [isSimpleMode, visibleStep, onNext]);
 
-  const imageVisible = visibleStep >= 1;
-
-  // Geometry for the curved stepped glass card matching Figma:
-  // r = corner radius, stepX = horizontal split, stepY = vertical step down, f = inside concave fillet
-  const r = 32;
-  const f = 26;
-  const stepX = Math.round(cardSize.w * 0.505);
-  const stepY = 112;
-  const W = cardSize.w;
-  const H = cardSize.h;
-
-  const curvedPathString = `M ${r} 0 L ${stepX - r} 0 A ${r} ${r} 0 0 1 ${stepX} ${r} L ${stepX} ${stepY - f} A ${f} ${f} 0 0 0 ${stepX + f} ${stepY} L ${W - r} ${stepY} A ${r} ${r} 0 0 1 ${W} ${stepY + r} L ${W} ${H - r} A ${r} ${r} 0 0 1 ${W - r} ${H} L ${r} ${H} A ${r} ${r} 0 0 1 0 ${H - r} L 0 ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+  const replayCascade = (e) => {
+    e?.stopPropagation?.();
+    setVisibleStep(isSimpleMode ? 1 : 0);
+    setIsAutoSequencing(true);
+    setAnimCycle((k) => k + 1);
+  };
 
   return (
     <div
       onClick={advance}
-      className="relative w-full max-w-[1300px] mx-auto flex flex-col justify-center items-center py-1 select-none cursor-pointer"
+      className="relative w-full flex-1 flex flex-col justify-center px-3 sm:px-8 lg:px-12 py-1 sm:py-3 select-none cursor-pointer"
     >
-      {/* High-End Presentation Animation Keyframes */}
       <style>{`
-        @keyframes poolImageCinematicReveal {
+        @keyframes poolCardReveal {
           0% {
             opacity: 0;
-            transform: translateX(48px) scale(0.98);
-            filter: blur(14px);
-          }
-          60% {
-            filter: blur(2px);
+            transform: translateY(14px) scale(0.985);
           }
           100% {
             opacity: 1;
-            transform: translateX(0) scale(1);
-            filter: blur(0);
+            transform: translateY(0) scale(1);
           }
         }
-        @keyframes poolParagraphReveal {
-          0% {
-            opacity: 0;
-            transform: translateY(14px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
+        @media (prefers-reduced-motion: reduce) {
+          .pool-card-anim {
+            animation: none !important;
           }
         }
       `}</style>
 
-      {/* ── Main Container: Generous Full-Height Proportion matching Figma ── */}
-      <div
-        ref={containerRef}
-        className="relative w-full min-h-[520px] lg:min-h-[580px] xl:min-h-[610px] h-[calc(100vh-140px)] max-h-[660px] flex items-stretch"
-      >
-        {/* ── 1. Curved Stepped Glass Background (NO outline, truly transparent & frosted) ── */}
-        <div className="absolute inset-0 pointer-events-none z-0">
-          
-          {/* Transparent Frosted Glass clipped to the exact organic stepped path (NO OUTLINE) */}
-          <div
-            style={{
-              clipPath: `path("${curvedPathString}")`,
-            }}
-            className="absolute inset-0 backdrop-blur-xl bg-gradient-to-br from-[#040e22]/22 via-[#061836]/15 to-[#0e245a]/10"
-          />
+      {/* Full-Viewport Studio Engineering Team Background */}
+      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+        <img
+          src="/office/our-pool-bg.jpg"
+          alt="MTMS Engineering Design Team Collaborating on CAD Robotics"
+          decoding="async"
+          className="w-full h-full object-cover object-[72%_30%] brightness-[0.92] contrast-[1.06] saturate-[0.95]"
+        />
 
-          {/* SVG for subtle translucent glass tint (NO STROKE / OUTLINE) */}
-          <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            width={W}
-            height={H}
-            viewBox={`0 0 ${W} ${H}`}
-          >
-            <defs>
-              <linearGradient id="translucentGlassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#040d1e" stopOpacity="0.20" />
-                <stop offset="45%" stopColor="#061838" stopOpacity="0.14" />
-                <stop offset="60%" stopColor="#0c2250" stopOpacity="0.10" />
-                <stop offset="100%" stopColor="#143272" stopOpacity="0.06" />
-              </linearGradient>
-            </defs>
-
-            {/* Path with fill only — ZERO stroke/outline */}
-            <path
-              d={curvedPathString}
-              fill="url(#translucentGlassGrad)"
-              stroke="none"
-            />
-          </svg>
-
-          {/* Ambient soft glow behind the translucent right area */}
-          <div
-            className={`hidden lg:block absolute right-8 bottom-8 w-[42%] h-[65%] rounded-full bg-gradient-to-br from-indigo-500/[0.10] via-cyan-500/[0.05] to-transparent blur-3xl pointer-events-none transition-opacity duration-700 ${
-              imageVisible ? "opacity-0" : "opacity-100"
-            }`}
-          />
-        </div>
-
-        {/* ── 2. Right Team Photograph (Full height, cinematic slide-in on Click 1) ── */}
+        {/* Directional Deep Midnight-Navy Scrim keeping left text crisp while showcasing engineers on the right */}
         <div
-          key={`${animCycle}-pool-photo`}
+          className="absolute inset-0"
           style={{
-            animation: imageVisible
-              ? `poolImageCinematicReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) both`
-              : "none",
+            background:
+              "linear-gradient(95deg, rgba(4,10,22,0.93) 0%, rgba(5,15,30,0.86) 36%, rgba(7,21,40,0.52) 58%, rgba(5,14,28,0.22) 100%)",
           }}
-          className={`absolute right-0 top-0 bottom-0 w-full lg:w-[49.8%] h-full rounded-[28px] sm:rounded-[36px] lg:rounded-r-[36px] lg:rounded-l-none overflow-hidden z-10 shadow-[0_24px_60px_rgba(0,0,0,0.65)] transition-opacity duration-500 ${
-            imageVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <img
-            src="/office/our-pool.jpg"
-            alt="MTMS Engineering Talented Team Pool"
-            className="w-full h-full object-cover object-center"
-          />
-          {/* Ambient reflections and vignettes */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.08] pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
-        </div>
+        />
 
-        {/* ── 3. Left Foreground Content: Slender Title & Sequentially Revealed Paragraphs ── */}
-        <div className="relative z-20 w-full lg:w-[49%] flex flex-col justify-start h-full p-7 sm:p-9 lg:p-11 pr-7 lg:pr-10">
-          {/* Title: Slender, elegant, matching Figma */}
-          <div className="mb-6 sm:mb-8 pl-1">
+        {/* Top & Bottom Atmospheric Vignette for Header / Floating Dock Integration */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(4,10,22,0.48) 0%, rgba(4,10,22,0.08) 24%, rgba(4,10,22,0.06) 68%, rgba(4,10,22,0.78) 100%)",
+          }}
+        />
+
+        {/* Soft Left Cyan Ambient Glow */}
+        <div className="absolute -left-24 top-1/4 w-[480px] h-[420px] rounded-full bg-cyan-500/[0.10] blur-[120px]" />
+      </div>
+
+      {/* Foreground Stage: Left Frosted Cards + Right Open Showcase */}
+      <div className="relative z-10 w-full max-w-[1360px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-10">
+        {/* Left Column: Header + 4 Frosted Teal-Glass Cards */}
+        <div className="w-full lg:w-[54%] xl:w-[50%] flex flex-col">
+          {/* Header */}
+          <div className="mb-3 sm:mb-4">
             <Reveal delay={0.05} y={-8}>
-              <h1
-                onClick={(e) => {
-                  e.stopPropagation();
-                  // Click title to toggle Show All / Reset
-                  setVisibleStep((s) => (s === TOTAL_STEPS ? 0 : TOTAL_STEPS));
-                }}
-                title="Click title to toggle all / reset"
-                className="text-4xl sm:text-5xl lg:text-[54px] xl:text-[58px] font-normal font-sans text-white tracking-normal leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] cursor-pointer hover:text-cyan-200 transition-colors"
-              >
+              <div className="flex items-center gap-2.5 mb-1.5 sm:mb-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-[11px] sm:text-xs tracking-wider font-semibold backdrop-blur-md">
+                  {slideNum} / {totalNum}
+                </span>
+                <span className="text-cyan-200/80 text-[11px] sm:text-xs font-mono tracking-[0.18em] uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                  TALENT ECOSYSTEM
+                </span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl md:text-[44px] lg:text-[48px] font-bold font-daminga text-white tracking-tight leading-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
                 Our Pool
               </h1>
+              <div className="mt-2.5 w-20 h-[2px] rounded-full bg-gradient-to-r from-cyan-400 via-teal-300 to-transparent" />
             </Reveal>
           </div>
 
-          {/* 4 Paragraphs: Revealed ONE BY ONE on clicks 2, 3, 4, 5 */}
-          <div className="space-y-4 sm:space-y-5 lg:space-y-6 flex-1 flex flex-col justify-center pl-1">
-            {POOL_PARAGRAPHS.map((item) => {
+          {/* 4 Frosted Glass Insight Cards */}
+          <div className="flex flex-col gap-2.5 sm:gap-3">
+            {POOL_PILLARS.map((item) => {
               const isVisible = visibleStep >= item.step;
-              const isActive = visibleStep === item.step;
+              const isCurrent = visibleStep === item.step && !allRevealed;
 
               return (
                 <div
                   key={`${animCycle}-${item.id}`}
                   onClick={(e) => {
+                    if (allRevealed) return;
                     e.stopPropagation();
-                    setVisibleStep(item.step);
+                    if (isSimpleMode) {
+                      setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1));
+                    } else {
+                      setIsAutoSequencing(false);
+                      setVisibleStep(TOTAL_STEPS);
+                    }
                   }}
                   style={{
+                    ...POOL_CARD_STYLE,
                     animation: isVisible
-                      ? `poolParagraphReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both`
+                      ? "poolCardReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both"
                       : "none",
                   }}
-                  className={`transition-all duration-300 cursor-pointer ${
+                  className={`pool-card-anim group relative rounded-[16px] sm:rounded-[18px] px-4 py-2.5 sm:px-5 sm:py-3 overflow-hidden transition-all duration-300 ${
                     isVisible
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-3 pointer-events-none"
+                      ? isCurrent
+                        ? "block opacity-100 border border-cyan-300/85 ring-1 ring-cyan-400/50 shadow-[0_14px_34px_rgba(0,0,0,0.55),0_0_24px_rgba(34,211,238,0.22)] scale-[1.012]"
+                        : "block opacity-95 hover:opacity-100 border border-white/25 hover:border-cyan-300/65 shadow-[0_12px_30px_rgba(0,0,0,0.45)]"
+                      : "hidden lg:block opacity-0 translate-y-3 pointer-events-none"
                   }`}
                 >
-                  <p
-                    className={`text-xs sm:text-[13.5px] lg:text-[14px] xl:text-[14.5px] leading-relaxed font-sans font-light tracking-wide transition-colors duration-300 ${
-                      isActive
-                        ? "text-white font-normal drop-shadow-[0_0_12px_rgba(255,255,255,0.25)]"
-                        : "text-gray-300/90 hover:text-white"
-                    }`}
-                  >
-                    {item.text}
-                  </p>
+                  {/* Top Specular Glass Hairline */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/60 group-hover:via-cyan-200/90 to-transparent"
+                  />
+
+                  {/* Ambient Top-Right Cyan Orb */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-[#55b6c8]/20 blur-2xl"
+                  />
+
+                  <div className="relative z-10 flex items-start gap-3">
+                    <span
+                      className={`mt-0.5 flex-shrink-0 px-2 py-0.5 rounded-md font-mono text-[10px] tracking-wider font-semibold border transition-colors ${
+                        isCurrent
+                          ? "bg-cyan-400/20 border-cyan-300/60 text-cyan-200"
+                          : "bg-white/10 border-white/20 text-cyan-300/90"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] font-mono tracking-[0.16em] uppercase text-cyan-300/90 mb-0.5">
+                        {item.eyebrow}
+                      </div>
+                      <p className="text-xs sm:text-[13px] xl:text-[13.5px] font-sans text-white/95 leading-snug font-normal">
+                        {item.text}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
+
+          {/* Bottom Controls Bar */}
+          <div className="mt-3 sm:mt-3.5 pt-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-t border-white/15">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {POOL_PILLARS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsAutoSequencing(false);
+                    setVisibleStep(item.step);
+                  }}
+                  title={`Show ${item.eyebrow}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    item.step <= visibleStep
+                      ? "w-4 sm:w-6 bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                      : "w-2 bg-white/25 hover:bg-white/45"
+                  }`}
+                />
+              ))}
+              <span className="text-[11px] font-mono text-cyan-300 ml-1 sm:ml-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] whitespace-nowrap">
+                {visibleStep} / {TOTAL_STEPS} Highlights
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+              {!allRevealed ? (
+                <>
+                  {isSimpleMode && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setVisibleStep((s) => Math.min(TOTAL_STEPS, s + 1));
+                      }}
+                      className="px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold backdrop-blur-md transition-all cursor-pointer whitespace-nowrap"
+                    >
+                      Reveal Next +
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsAutoSequencing(false);
+                      setVisibleStep(TOTAL_STEPS);
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-cyan-200 hover:text-white backdrop-blur-md transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    Show All ↷
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={replayCascade}
+                    className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-cyan-200 hover:text-white backdrop-blur-md transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    ↺ Replay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNext?.();
+                    }}
+                    className="px-3.5 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold shadow-lg shadow-cyan-500/25 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    Next Slide →
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
-      </div>
-
-      {/* Subtle Step Hint matching presentation feel */}
-      <div className="mt-3 flex items-center justify-between w-full max-w-[1300px] px-3 text-[11px] font-mono text-gray-500/80">
-        <span>
-          {visibleStep === 0
-            ? "Click slide or press Space / → to begin"
-            : `Click slide or press Space / → to reveal (${visibleStep} / ${TOTAL_STEPS})`}
-        </span>
-        {visibleStep < TOTAL_STEPS ? (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setVisibleStep(TOTAL_STEPS);
-            }}
-            className="hover:text-cyan-400 text-gray-400 transition-colors cursor-pointer"
+        {/* Right Side: Open Canvas Framing the Engineers with Subtle Bottom Floating Tags */}
+        <div className="hidden lg:flex lg:w-[42%] flex-col items-end justify-end pb-1 pointer-events-none">
+          <div
+            style={POOL_CARD_STYLE}
+            className="rounded-2xl border border-white/25 px-4 py-2.5 shadow-[0_14px_36px_rgba(0,0,0,0.5)] relative overflow-hidden"
           >
-            Show All ↷
-          </button>
-        ) : (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setVisibleStep(0);
-              setAnimCycle((k) => k + 1);
-            }}
-            className="hover:text-cyan-400 text-gray-400 transition-colors cursor-pointer"
-          >
-            ↺ Replay Animation
-          </button>
-        )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
+            />
+            <div className="flex items-center gap-2.5 text-[11px] font-mono text-white/95">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
+              {RIGHT_HIGHLIGHTS.map((tag, idx) => (
+                <span key={tag} className="flex items-center gap-2.5">
+                  {idx > 0 && <span className="text-white/25">•</span>}
+                  <span>{tag}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
-
     </div>
   );
 }
