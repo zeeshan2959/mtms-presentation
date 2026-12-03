@@ -32,6 +32,12 @@ const TEAMS_LIST = [
     description:
       "Performing structural and thermal analyses in ANSYS, Hyper Works, Abaqus",
   },
+  {
+    id: "mechanical-design",
+    role: "Mechanical design engineer",
+    description:
+      "Delivering 3D/2D designs and detailing using CATIA V5, Siemens NX, Creo, SolidWorks",
+  },
 ];
 
 const TOTAL_TEAMS = TEAMS_LIST.length;

@@ -26,7 +26,8 @@ const CAPABILITIES = [
     id: "cad-modelling",
     step: 1,
     title: "CAD Modelling",
-    description: "Creating accurate 3D models that define product geometry and design intent.",
+    description:
+      "Creating accurate 3D models that define product geometry and design intent.",
     col: 1,
     row: 1,
     x: 8.75,
@@ -37,7 +38,8 @@ const CAPABILITIES = [
     id: "technical-documentation",
     step: 2,
     title: "Technical Documentation",
-    description: "Creating standardized reports, drawings, and compliance documents for release",
+    description:
+      "Creating standardized reports, drawings, and compliance documents for release",
     col: 2,
     row: 1,
     x: 29.375,
@@ -48,7 +50,8 @@ const CAPABILITIES = [
     id: "tooling-feasibility",
     step: 3,
     title: "Tooling Feasibility",
-    description: "Assessing manufacturability and tooling compatibility early in the design stage",
+    description:
+      "Assessing manufacturability and tooling compatibility early in the design stage",
     col: 3,
     row: 1,
     x: 50.0,
@@ -59,7 +62,8 @@ const CAPABILITIES = [
     id: "plm-dmu-structuring",
     step: 4,
     title: "PLM/DMU Structuring",
-    description: "Organizing digital data and mock-ups for traceability and spatial validation",
+    description:
+      "Organizing digital data and mock-ups for traceability and spatial validation",
     col: 4,
     row: 1,
     x: 70.625,
@@ -70,7 +74,8 @@ const CAPABILITIES = [
     id: "packaging-studies",
     step: 5,
     title: "Packaging Studies",
-    description: "Evaluating space utilization, fitment, and serviceability across assemblies",
+    description:
+      "Evaluating space utilization, fitment, and serviceability across assemblies",
     col: 5,
     row: 1,
     x: 91.25,
@@ -83,7 +88,8 @@ const CAPABILITIES = [
     id: "assembly-interface-studies",
     step: 6,
     title: "Assembly & Interface Studies",
-    description: "Ensuring smooth integration and interaction between components and subsystems",
+    description:
+      "Ensuring smooth integration and interaction between components and subsystems",
     col: 5,
     row: 2,
     x: 91.25,
@@ -94,7 +100,8 @@ const CAPABILITIES = [
     id: "design-validation",
     step: 7,
     title: "Design Validation",
-    description: "Verifying designs against performance, safety, and compliance requirements",
+    description:
+      "Verifying designs against performance, safety, and compliance requirements",
     col: 4,
     row: 2,
     x: 70.625,
@@ -105,7 +112,8 @@ const CAPABILITIES = [
     id: "process-validation",
     step: 8,
     title: "Process Validation",
-    description: "Ensuring processes meet quality and reliability targets before release",
+    description:
+      "Ensuring processes meet quality and reliability targets before release",
     col: 3,
     row: 2,
     x: 50.0,
@@ -116,7 +124,8 @@ const CAPABILITIES = [
     id: "dfmea-pfmea-execution",
     step: 9,
     title: "DFMEA/PFMEA Execution",
-    description: "Identifying and mitigating potential failure modes early in design and process",
+    description:
+      "Identifying and mitigating potential failure modes early in design and process",
     col: 2,
     row: 2,
     x: 29.375,
@@ -127,7 +136,8 @@ const CAPABILITIES = [
     id: "change-management",
     step: 10,
     title: "Change Management",
-    description: "Executing controlled engineering change processes within PLM ecosystems",
+    description:
+      "Executing controlled engineering change processes within PLM ecosystems",
     col: 1,
     row: 2,
     x: 8.75,
@@ -162,7 +172,8 @@ const CAPABILITIES = [
     id: "cae-simulation-support",
     step: 13,
     title: "CAE/Simulation Support",
-    description: "Assisting with structural, thermal, and kinematic simulations to validate performance",
+    description:
+      "Assisting with structural, thermal, and kinematic simulations to validate performance",
     col: 3,
     row: 3,
     x: 50.0,
@@ -184,7 +195,7 @@ function CapabilityCard({ card, isCurrent, showStepBadge = false }) {
   return (
     <div
       style={EXPERTISE_CARD_STYLE}
-      className={`group relative p-3.5 sm:p-3.5 lg:p-3.5 rounded-[16px] overflow-hidden transition-all duration-300 h-full ${
+      className={`group relative px-4 py-5 rounded-[16px] overflow-hidden transition-all duration-300 h-full ${
         isCurrent
           ? "border border-cyan-300/85 shadow-[0_0_24px_rgba(34,211,238,0.38),0_20px_50px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.35)] ring-1 ring-cyan-400/60 scale-[1.01] lg:scale-[1.02]"
           : "border border-white/30 hover:border-cyan-300/70 shadow-[0_20px_50px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(112,210,227,0.12)] hover:scale-[1.01] lg:hover:scale-[1.02]"
@@ -208,11 +219,11 @@ function CapabilityCard({ card, isCurrent, showStepBadge = false }) {
         </div>
       )}
 
-      <h3 className="relative z-10 text-sm sm:text-[13px] lg:text-[13px] font-bold font-daminga text-white tracking-tight leading-snug drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
+      <h3 className="relative z-10 text-sm sm:text-[16px] lg:text-[16px] font-bold font-daminga text-white tracking-tight leading-snug drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)]">
         {card.title}
       </h3>
 
-      <p className="relative z-10 mt-1.5 text-xs sm:text-[11.5px] lg:text-[10.5px] text-white/85 leading-snug font-[Poppins,sans-serif]">
+      <p className="relative z-10 mt-1.5 text-xs sm:text-[11.5px] lg:text-[12px] text-white/85 leading-snug font-[Poppins,sans-serif]">
         {card.description}
       </p>
     </div>
@@ -236,7 +247,9 @@ function Slide03ExpertiseContent({
   isSimpleMode = false,
 }) {
   // Presentation Mode: auto-reveals 0 -> 13. Simple Mode: starts at 1 and reveals 1-by-1 on clicks.
-  const [visibleCount, setVisibleCount] = useState(() => (isSimpleMode ? 1 : 0));
+  const [visibleCount, setVisibleCount] = useState(() =>
+    isSimpleMode ? 1 : 0,
+  );
   const [isAutoSequencing, setIsAutoSequencing] = useState(true);
   const allRevealed = visibleCount >= TOTAL_CAPABILITIES;
 
@@ -251,11 +264,14 @@ function Slide03ExpertiseContent({
     L 87.5 351.3
     A 32 32 0 0 0 119.5 383.3
     L 500.0 383.3
-  `.replace(/\s+/g, " ").trim();
+  `
+    .replace(/\s+/g, " ")
+    .trim();
 
   // Automatic 1-by-1 reveal of all 13 capabilities along the serpentine flow in Presentation Mode
   useEffect(() => {
-    if (isSimpleMode || !isAutoSequencing || visibleCount >= TOTAL_CAPABILITIES) return;
+    if (isSimpleMode || !isAutoSequencing || visibleCount >= TOTAL_CAPABILITIES)
+      return;
 
     const delayMs = visibleCount === 0 ? 220 : 260;
     const timer = setTimeout(() => {
@@ -308,7 +324,7 @@ function Slide03ExpertiseContent({
       setVisibleCount(isSimpleMode ? 1 : 0);
       setIsAutoSequencing(true);
     },
-    [isSimpleMode]
+    [isSimpleMode],
   );
 
   const handleStageClick = useCallback(() => {
@@ -368,7 +384,9 @@ function Slide03ExpertiseContent({
                   <button
                     type="button"
                     onClick={() =>
-                      setVisibleCount((c) => Math.min(TOTAL_CAPABILITIES, c + 1))
+                      setVisibleCount((c) =>
+                        Math.min(TOTAL_CAPABILITIES, c + 1),
+                      )
                     }
                     className="px-2.5 sm:px-3 py-1.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-mono font-semibold transition-all cursor-pointer"
                   >
@@ -429,21 +447,23 @@ function Slide03ExpertiseContent({
       {/* Mobile & Tablet Grid Layout (< lg) */}
       <div className="lg:hidden relative w-full mt-2">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {CAPABILITIES.filter((card) => card.step <= visibleCount).map((card) => {
-            const isCurrent = card.step === visibleCount && !allRevealed;
-            return (
-              <CapabilityCard
-                key={`mob-${card.id}`}
-                card={card}
-                isCurrent={isCurrent}
-                showStepBadge
-              />
-            );
-          })}
+          {CAPABILITIES.filter((card) => card.step <= visibleCount).map(
+            (card) => {
+              const isCurrent = card.step === visibleCount && !allRevealed;
+              return (
+                <CapabilityCard
+                  key={`mob-${card.id}`}
+                  card={card}
+                  isCurrent={isCurrent}
+                  showStepBadge
+                />
+              );
+            },
+          )}
 
           {allRevealed && (
             <a
-              href="https://mtmsengineering.com"
+              href="https://mtmsengineering.com/teams"
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
@@ -452,9 +472,9 @@ function Slide03ExpertiseContent({
               className="group relative p-3.5 rounded-[16px] border border-white/30 hover:border-cyan-300/75 transition-all duration-300 shadow-[0_20px_50px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28)] cursor-pointer flex items-center gap-3.5 overflow-hidden"
             >
               <img
-                src="/qr-code.png"
+                src="/qr-code.svg"
                 alt="Scan QR code"
-                className="relative z-10 w-12 h-12 object-contain rounded-lg brightness-110 contrast-125 shrink-0"
+                className="relative z-10 w-16 h-16 object-contain rounded-lg brightness-110 contrast-125 shrink-0"
                 style={{ imageRendering: "pixelated" }}
               />
               <div className="flex flex-col min-w-0">
@@ -462,7 +482,7 @@ function Slide03ExpertiseContent({
                   Connect Online
                 </span>
                 <span className="text-xs sm:text-sm font-mono text-white font-semibold truncate">
-                  mtmsengineering.com
+                  mtmsengineering.com/teams
                 </span>
               </div>
             </a>
@@ -567,7 +587,7 @@ function Slide03ExpertiseContent({
             className="absolute z-20 flex items-center justify-center w-[17.5%] min-w-[130px]"
           >
             <a
-              href="https://mtmsengineering.com"
+              href="https://mtmsengineering.com/teams"
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
@@ -580,13 +600,13 @@ function Slide03ExpertiseContent({
                 className="pointer-events-none absolute inset-x-4 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/65 to-transparent"
               />
               <img
-                src="/qr-code.png"
+                src="/qr-code.svg"
                 alt="Scan QR code"
-                className="relative z-10 w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-lg brightness-110 contrast-125"
+                className="relative z-10 w-20 h-20 sm:w-20 sm:h-20 object-contain rounded-lg brightness-110 contrast-125"
                 style={{ imageRendering: "pixelated" }}
               />
               <span className="relative z-10 text-[10px] font-mono text-cyan-200 font-medium tracking-wide">
-                mtmsengineering.com
+                https://mtmsengineering.com/teams
               </span>
             </a>
           </div>
