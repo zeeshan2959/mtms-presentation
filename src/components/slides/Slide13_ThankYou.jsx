@@ -14,7 +14,12 @@ const CONTACT_CARD_STYLE = {
   WebkitBackdropFilter: "blur(18px) saturate(155%)",
 };
 
-export default function Slide13_ThankYou({ onGoTo, slideIndex, totalSlides, isSimpleMode = false }) {
+export default function Slide13_ThankYou({
+  onGoTo,
+  slideIndex,
+  totalSlides,
+  isSimpleMode = false,
+}) {
   const slideNum = String((slideIndex ?? 12) + 1).padStart(2, "0");
   const totalNum = String(totalSlides || 13).padStart(2, "0");
 
@@ -73,17 +78,23 @@ export default function Slide13_ThankYou({ onGoTo, slideIndex, totalSlides, isSi
 
             <Reveal delay={0.16} y={12}>
               <p className="mt-3 sm:mt-4 text-base sm:text-xl lg:text-[21px] font-light font-sans text-cyan-100/95 tracking-wide leading-snug max-w-xl">
-                Precision-Driven Design &amp; Engineering Consultancy — Ready for Your Next Program.
+                Precision-Driven Design &amp; Engineering Consultancy — Ready
+                for Your Next Program.
               </p>
               <p className="mt-2 sm:mt-2.5 text-xs sm:text-sm font-sans text-slate-300/85 leading-relaxed max-w-lg">
-                Dedicated CAD, Digital Mock-Up (DMU), PLM structuring, and CAE validation teams aligned with global OEM and Tier-1 workflows.
+                Dedicated CAD, Digital Mock-Up (DMU), PLM structuring, and CAE
+                validation teams aligned with global OEM and Tier-1 workflows.
               </p>
             </Reveal>
 
             {/* Trust Highlights Strip */}
             <Reveal delay={0.2} y={10}>
               <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2">
-                {["OEM & Tier-1 Ready", "Multi-Time Zone Delivery", "Strict NDA & IP Security"].map((tag) => (
+                {[
+                  "OEM & Tier-1 Ready",
+                  "Multi-Time Zone Delivery",
+                  "Strict NDA & IP Security",
+                ].map((tag) => (
                   <span
                     key={tag}
                     className="px-3 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-mono text-cyan-200/90 backdrop-blur-md"
@@ -165,7 +176,15 @@ export default function Slide13_ThankYou({ onGoTo, slideIndex, totalSlides, isSi
                     className="group flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-[#071525]/80 hover:bg-[#0c233c] border border-white/15 hover:border-cyan-400/60 transition-all cursor-pointer"
                   >
                     <div className="w-8 h-8 rounded-lg bg-cyan-400/15 border border-cyan-300/35 text-cyan-300 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        className="w-4 h-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <rect x="2" y="4" width="20" height="16" rx="2" />
                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                       </svg>
@@ -188,7 +207,15 @@ export default function Slide13_ThankYou({ onGoTo, slideIndex, totalSlides, isSi
                     className="group flex items-center gap-3 p-2.5 sm:p-3 rounded-xl bg-[#071525]/80 hover:bg-[#0c233c] border border-white/15 hover:border-cyan-400/60 transition-all cursor-pointer"
                   >
                     <div className="w-8 h-8 rounded-lg bg-cyan-400/15 border border-cyan-300/35 text-cyan-300 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        className="w-4 h-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                       </svg>
                     </div>
@@ -223,9 +250,9 @@ export default function Slide13_ThankYou({ onGoTo, slideIndex, totalSlides, isSi
                     className="p-1.5 rounded-xl bg-white/95 hover:scale-105 transition-transform shadow-md flex-shrink-0 cursor-pointer"
                   >
                     <img
-                      src="/qr-code.png"
-                      alt="MTMS Engineering QR Code"
-                      className="w-11 h-11 object-contain"
+                      src="/qr-code.svg"
+                      alt="Scan QR code"
+                      className="relative z-10 w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-lg brightness-110 contrast-125"
                       style={{ imageRendering: "pixelated" }}
                     />
                   </a>
